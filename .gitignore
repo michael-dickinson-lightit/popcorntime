@@ -1,0 +1,7 @@
+# Dependencies installed by Composer when you run "composer install"
+# This folder is auto-generated and can be very large - never commit it
+vendor/
+
+# Local environment variables (API keys, passwords, etc.)
+# Never commit this file - each developer has their own copy
+.env

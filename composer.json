@@ -1,0 +1,12 @@
+{
+    "require": {
+        "symfony/console": "^6.2",
+        "guzzlehttp/guzzle": "^7.5",
+        "symfony/dotenv": "^6.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Moviepedia\\": "src/"
+        }
+    }
+}

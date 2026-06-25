@@ -1,0 +1,64 @@
+#!/usr/bin/env php
+<?php
+
+// ─── 1. AUTOLOADER ───────────────────────────────────────────────────────────
+// Composer, cuando instalás dependencias con "composer install", genera este
+// archivo automáticamente. Su trabajo es simple: cada vez que tu código diga
+// "quiero usar la clase X", este archivo sabe en qué carpeta dentro de vendor/
+// encontrarla y la carga. Sin esta línea, PHP no sabría qué es "Application",
+// "Command", "GuzzleHttp", etc.
+require __DIR__ . '/vendor/autoload.php';
+
+// ─── 2. CARGAR EL .env ───────────────────────────────────────────────────────
+// Por defecto PHP no lee archivos .env — getenv() solo ve variables que el
+// sistema operativo inyectó al proceso. Dotenv lee el archivo .env y las carga
+// como variables de entorno para que getenv() las encuentre normalmente.
+(new Symfony\Component\Dotenv\Dotenv())->load(__DIR__ . '/.env');
+
+// ─── 3. IMPORTS (use) ────────────────────────────────────────────────────────
+// PHP tiene miles de clases. Con "use" le decís cuáles vas a usar en este
+// archivo. Es como decir "cuando escriba Application, me referís a
+// Symfony\Component\Console\Application", así no tenés que escribir el nombre
+// completo cada vez.
+use Symfony\Component\Console\Application;
+
+// "App\Commands\ShowCommand" usa un namespace. El namespace es la "dirección
+// postal" de la clase: le dice a PHP que ShowCommand vive en App\Commands.
+// Esto funciona porque en composer.json declaramos que "App\" apunta a "src/",
+// entonces Composer sabe que tiene que buscar el archivo en src/Commands/ShowCommand.php.
+//
+// ¿Por qué usar namespaces y no simplemente hacer require del archivo?
+// En proyectos chicos como este podrías evitarlos y hacer:
+//
+//   require __DIR__ . '/src/Commands/ShowCommand.php';
+//   $app->add(new ShowCommand());
+//
+// Y funcionaría igual. Pero los namespaces existen para evitar colisiones de
+// nombres: si Symfony Console o Guzzle tuvieran internamente una clase llamada
+// "ShowCommand", sin namespaces PHP no sabría cuál de las dos usar y fallaría.
+// Con namespaces, "App\Commands\ShowCommand" y "Vendor\Foo\ShowCommand" son
+// inequívocamente distintas aunque se llamen igual. Es el estándar en cualquier
+// proyecto PHP con más de un archivo propio.
+use Moviepedia\Commands\ShowCommand;
+
+// ─── 3. LA APLICACIÓN ────────────────────────────────────────────────────────
+// Application es la clase principal de Symfony Console. Se encarga de:
+// - Recibir lo que escribiste en la terminal (ej: "show scarface")
+// - Buscar qué comando coincide con "show"
+// - Ejecutarlo
+// - Mostrar errores si el comando no existe
+// - Generar automáticamente la ayuda con --help
+$app = new Application('Moviepedia', '1.0.0');
+
+// ─── 4. REGISTRAR COMANDOS ───────────────────────────────────────────────────
+// La aplicación no sabe qué comandos existen hasta que se los decís.
+// add() registra un comando. Cuando el usuario escriba "show", Symfony Console
+// va a encontrar ShowCommand y ejecutarlo.
+// Podés agregar todos los comandos que quieras con más líneas $app->add(...)
+$app->add(new ShowCommand());
+
+// ─── 5. CORRER ───────────────────────────────────────────────────────────────
+// Le pasás el control a Symfony Console. Desde acá, él lee los argumentos
+// que escribió el usuario ($argv en PHP = lo que viene después de ./moviepedia)
+// y decide qué hacer. Esta línea siempre va última.
+$app->run();
